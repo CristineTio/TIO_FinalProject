@@ -15,7 +15,11 @@ class ImageUploader
      */
     public static function store(UploadedFile $file, string $folder, int $width, int $height): string
     {
-        $dir = FCPATH . 'uploads/' . $folder;
+        $isVercel = getenv('VERCEL') !== false;
+        $dir = $isVercel
+            ? '/tmp/writable/uploads/' . $folder
+            : FCPATH . 'uploads/' . $folder;
+
         if (! is_dir($dir)) {
             mkdir($dir, 0775, true);
         }
@@ -34,8 +38,16 @@ class ImageUploader
 
     public static function delete(?string $relative): void
     {
-        if ($relative && is_file(FCPATH . $relative)) {
-            @unlink(FCPATH . $relative);
+        if (! $relative) {
+            return;
+        }
+
+        $path = getenv('VERCEL') !== false
+            ? '/tmp/writable/' . $relative
+            : FCPATH . $relative;
+
+        if (is_file($path)) {
+            @unlink($path);
         }
     }
 }

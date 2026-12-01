@@ -40,7 +40,22 @@ class App extends BaseConfig
      * something else. If you have configured your web server to remove this file
      * from your site URIs, set this variable to an empty string.
      */
-    public string $indexPage = 'index.php';
+    public string $indexPage = '';
+
+    public function __construct()
+    {
+        parent::__construct();
+
+        $configuredBaseURL = getenv('APP_BASE_URL');
+        if ($configuredBaseURL !== false && trim((string) $configuredBaseURL) !== '') {
+            $this->baseURL = rtrim((string) $configuredBaseURL, '/') . '/';
+        } elseif (getenv('VERCEL') !== false) {
+            $host = getenv('VERCEL_PROJECT_PRODUCTION_URL') ?: getenv('VERCEL_URL');
+            if (is_string($host) && $host !== '') {
+                $this->baseURL = 'https://' . preg_replace('#^https?://#', '', $host) . '/';
+            }
+        }
+    }
 
     /**
      * --------------------------------------------------------------------------

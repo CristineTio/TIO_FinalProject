@@ -87,4 +87,12 @@ class Paths
      * value - the directory should not be publicly accessible.
      */
     public string $envDirectory = __DIR__ . '/../../';
+
+    public function __construct()
+    {
+        // Vercel serverless: only /tmp is writable.
+        if (getenv('VERCEL')) {
+            $this->writableDirectory = '/tmp/writable';
+        }
+    }
 }

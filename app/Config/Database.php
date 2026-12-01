@@ -194,6 +194,32 @@ class Database extends Config
     {
         parent::__construct();
 
+        $databaseUrl = getenv('DATABASE_URL');
+        if (is_string($databaseUrl) && $databaseUrl !== '') {
+            $url = parse_url($databaseUrl);
+            if ($url !== false) {
+                $this->default['hostname'] = $url['host'] ?? $this->default['hostname'];
+                $this->default['username'] = isset($url['user']) ? rawurldecode($url['user']) : '';
+                $this->default['password'] = isset($url['pass']) ? rawurldecode($url['pass']) : '';
+                $this->default['database'] = isset($url['path']) ? ltrim(rawurldecode($url['path']), '/') : '';
+                $this->default['port'] = isset($url['port']) ? (int) $url['port'] : 3306;
+            }
+        } else {
+            $this->default['hostname'] = getenv('DB_HOST') ?: $this->default['hostname'];
+            $this->default['username'] = getenv('DB_USERNAME') ?: $this->default['username'];
+            $this->default['password'] = getenv('DB_PASSWORD') !== false ? (string) getenv('DB_PASSWORD') : $this->default['password'];
+            $this->default['database'] = getenv('DB_DATABASE') ?: $this->default['database'];
+            $this->default['port'] = (int) (getenv('DB_PORT') ?: $this->default['port']);
+        }
+
+        if (getenv('DB_DRIVER')) {
+            $this->default['DBDriver'] = (string) getenv('DB_DRIVER');
+        }
+
+        if (ENVIRONMENT === 'production') {
+            $this->default['DBDebug'] = false;
+        }
+
         // Ensure that we always set the database group to 'tests' if
         // we are currently running an automated test suite, so that
         // we don't overwrite live data on accident.
